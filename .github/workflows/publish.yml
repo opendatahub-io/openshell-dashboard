@@ -47,6 +47,7 @@ jobs:
     # release/<major>.<minor> branch. The exact shape of the branch name, and
     # that a release branch pins its own line, is checked by cut-release.mjs.
     if: >
+      github.repository == 'ai-openshell/console' &&
       github.event_name == 'workflow_dispatch' &&
       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
     permissions:

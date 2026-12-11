@@ -330,12 +330,12 @@ jobs:
   # request gets no image.
   build:
     runs-on: ${{ matrix.runner }}
-    environment: ${{ github.event_name == 'push' && 'release' || '' }}
+    environment: ${{ github.repository == 'ai-openshell/console' && github.event_name == 'push' && 'release' || '' }}
     permissions:
       contents: read
       id-token: write
     env:
-      PUBLISH_IMAGE: ${{ github.event_name == 'push' }}
+      PUBLISH_IMAGE: ${{ github.repository == 'ai-openshell/console' && github.event_name == 'push' }}
     strategy:
       matrix:
         include:
@@ -415,7 +415,7 @@ jobs:
   # commit whose compat job had failed. `promote-latest` below moves it, once
   # everything has passed.
   push-manifest:
-    if: github.event_name == 'push'
+    if: github.repository == 'ai-openshell/console' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -460,7 +460,7 @@ jobs:
   # is published with empty labels. This inspects the image config; it does not
   # pull or run the image.
   image-range:
-    if: github.event_name == 'push'
+    if: github.repository == 'ai-openshell/console' && github.event_name == 'push'
     runs-on: ubuntu-latest
     needs: [push-manifest]
     permissions:
@@ -500,7 +500,7 @@ jobs:
   # Only main promotes. A push to a release branch builds and tests the same
   # way and gets its `sha-<7>` image, and `latest` is not its to move.
   promote-latest:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.repository == 'ai-openshell/console' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -541,7 +541,7 @@ jobs:
   # Dev charts are deliberately floating. Stable chart versions are published
   # only from publish.yml after the versioned container image has been tagged.
   publish-dev-chart:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.repository == 'ai-openshell/console' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [promote-latest]
     runs-on: ubuntu-latest
     environment: release
