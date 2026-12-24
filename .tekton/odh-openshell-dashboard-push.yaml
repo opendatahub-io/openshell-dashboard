@@ -26,9 +26,17 @@ spec:
   - name: output-image
     value: quay.io/opendatahub/odh-openshell-dashboard:odh-stable
   - name: dockerfile
-    value: deploy/Dockerfile
+    value: deploy/Dockerfile.konflux
   - name: path-context
     value: .
+  - name: hermetic
+    value: "true"
+  - name: prefetch-input
+    value: |
+      [
+        {"type": "npm", "path": "frontend"},
+        {"type": "gomod", "path": "backend"}
+      ]
   pipelineRef:
     resolver: git
     params:

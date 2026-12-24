@@ -316,9 +316,9 @@ jobs:
         if: always()
         run: deploy/ci/e2e-stack.sh down
 
-  # Builds the image on every run. Only a push (to main or a release branch)
-  # publishes it, and only from the `release` environment. No registry secret
-  # is stored anywhere: the quay-login action (ai-openshell/workflows) trades
+  # Builds the image on every run. Pushes to upstream main or a release branch
+  # publish it from the `release` environment. The ODH fork publishes via
+  # Konflux. The quay-login action (ai-openshell/workflows) trades
   # the job's GitHub OIDC token for a one-hour token of the robot ai-openshell+console_release,
   # which can write quay.io/ai-openshell/console and its chart and nothing
   # else. Quay hands that token out only to the exact subject
@@ -330,12 +330,12 @@ jobs:
   # request gets no image.
   build:
     runs-on: ${{ matrix.runner }}
-    environment: ${{ github.event_name == 'push' && 'release' || '' }}
+    environment: ${{ github.repository == 'ai-openshell/console' && github.event_name == 'push' && 'release' || '' }}
     permissions:
       contents: read
       id-token: write
     env:
-      PUBLISH_IMAGE: ${{ github.event_name == 'push' }}
+      PUBLISH_IMAGE: ${{ github.repository == 'ai-openshell/console' && github.event_name == 'push' }}
     strategy:
       matrix:
         include:
@@ -415,7 +415,7 @@ jobs:
   # commit whose compat job had failed. `promote-latest` below moves it, once
   # everything has passed.
   push-manifest:
-    if: github.event_name == 'push'
+    if: github.repository == 'ai-openshell/console' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: release
     permissions:
